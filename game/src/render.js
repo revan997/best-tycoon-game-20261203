@@ -31,7 +31,26 @@ export function renderHUD(state) {
   for (let i = 0; i < TOTAL_SLOTS; i++) {
     if (state.plots[i]) { total++; if (isLit(state, i)) lit++; }
   }
-  $('hud-lanterns').textContent = '🏮 ' + lit + '/' + total;
+  $('hud-lanterns').textContent = '🏮 Lit ' + lit + '/' + total;
+  renderForecast(state);
+}
+
+/* ---------------- FORECAST (demand 7 hari, kriteria 2) ---------------- */
+export function renderForecast(state) {
+  const fcEl = $('forecast');
+  if (!fcEl || !state.forecast) return;
+  const key = state.forecast.join(',') + '|' + state.day;
+  if (fcEl.dataset.key === key) return;
+  fcEl.dataset.key = key;
+  let html = '<span class="fc-label">FORECAST:</span>';
+  for (let i = 0; i < state.forecast.length; i++) {
+    const b = CONFIG.buildings[state.forecast[i]];
+    const cls = 'fc-day'
+      + (i === state.day - 1 ? ' fc-today' : '')
+      + (i < state.day - 1 ? ' fc-past' : '');
+    html += '<span class="' + cls + '">D' + (i + 1) + ' ' + (b ? b.icon : '?') + '</span>';
+  }
+  fcEl.innerHTML = html;
 }
 
 /* ---------------- PLOT ---------------- */
@@ -84,6 +103,7 @@ export function renderPlots(state, ui) {
     slot.className = 'slot'
       + (plot ? ' occupied' : ' empty')
       + (plot ? (lit ? ' lit' : ' unlit') : '')
+      + (plot && plot.buildingId === 'lantern' ? ' has-lantern' : '')
       + (ui && ui.selectedSlot === i ? ' selected' : '');
     slot.innerHTML = slotHTML(state, i, ui);
   }
@@ -273,16 +293,18 @@ export function renderAll(state, ui) {
 }
 
 /* ---------------- EFEK (dipakai main.js / customers.js) ---------------- */
-export function spawnCoin(xPct, yPct, amount) {
+export function spawnCoin(xPct, yPct, amount, freeze) {
   const layer = $('coin-layer');
   if (!layer) return;
   const c = document.createElement('div');
-  c.className = 'coin';
+  c.className = 'coin' + (freeze ? ' frozen' : '');
   c.style.left = xPct + '%';
   c.style.top = yPct + '%';
   c.textContent = '+' + money(amount || 0);
   layer.appendChild(c);
-  setTimeout(() => c.remove(), 1200);
+  // Koin staging (freeze=true, dipakai shots.js) dibekukan di tengah
+  // animasi dan tidak dihapus — koin gameplay normal tetap hilang 1,2 dtk.
+  if (!freeze) setTimeout(() => c.remove(), 1200);
 }
 
 let toastTimer = null;

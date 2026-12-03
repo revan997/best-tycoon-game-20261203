@@ -155,6 +155,27 @@ body {
   border-radius: 6px; transition: width 0.4s ease;
 }
 .hud-buttons { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+/* Counter lampion = centerpiece HUD: border amber + nilai emas besar. */
+.hud-lanterns-item { border: 2px solid var(--amber); background: #3a2c10; }
+#hud-lanterns { font-size: 28px; color: #ffd97a; }
+
+/* ---------- strip FORECAST (demand 7 hari, kriteria 2) ---------- */
+#forecast {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  background: var(--panel); border: 2px solid #453a75; border-radius: var(--radius);
+  padding: 8px 12px; margin-bottom: 12px;
+  font-size: 18px; font-weight: 800;
+}
+.fc-label { color: var(--amber); letter-spacing: 2px; font-size: 14px; }
+.fc-day {
+  background: var(--panel-2); border: 2px solid #453a75; border-radius: 8px;
+  padding: 3px 10px; white-space: nowrap;
+}
+.fc-today {
+  border-color: var(--amber); background: #4a3510; color: #ffd97a;
+  box-shadow: 0 0 12px rgba(245, 166, 35, 0.55);
+}
+.fc-past { opacity: 0.45; }
 
 /* ---------- play layout ---------- */
 #play-main { display: grid; grid-template-columns: 1fr 304px; gap: 12px; align-items: start; }
@@ -188,8 +209,24 @@ body {
 .slot-plus { font-size: 34px; color: #5b4f96; font-weight: 800; line-height: 1; }
 .slot-hint { font-size: 12px; letter-spacing: 2px; color: #5b4f96; font-weight: 800; }
 .slot.occupied { border-style: solid; cursor: pointer; }
-.slot.lit { border-color: var(--amber); box-shadow: 0 0 18px rgba(245, 166, 35, 0.45); }
+/* CAHAYA = centerpiece: slot yang diterangi memancarkan glow radial hangat,
+   bukan sekadar border kuning. */
+.slot.lit {
+  border-color: var(--amber);
+  box-shadow: 0 0 18px rgba(245, 166, 35, 0.45);
+  background: radial-gradient(circle at 50% 40%, rgba(245, 166, 35, 0.30), rgba(34, 29, 58, 0.55) 78%);
+}
+/* Tiang lampion sendiri = sumber cahaya: halo merah + amber paling kuat. */
+.slot.has-lantern {
+  box-shadow: 0 0 26px rgba(255, 90, 90, 0.55), 0 0 64px rgba(255, 217, 122, 0.30);
+  background: radial-gradient(circle at 50% 35%, rgba(255, 90, 90, 0.38), rgba(34, 29, 58, 0.55) 78%);
+}
 .slot.unlit { border-color: #4a4266; }
+/* Ikon lapak yang diterangi ikut bercahaya (drop-shadow hangat). */
+.slot.lit .bldg-ico { filter: drop-shadow(0 0 10px rgba(255, 217, 122, 0.55)); }
+.slot .bldg[data-kind="lantern"] .bldg-ico {
+  filter: drop-shadow(0 0 12px rgba(255, 217, 122, 0.95)) drop-shadow(0 0 26px rgba(255, 90, 90, 0.6));
+}
 /* Unlit dimming is applied to the art pieces only (NOT the slot itself):
    a filter on .slot would trap the name label in a stacking context and
    let walking customers cover it. The name stays bright + above customers. */
@@ -291,6 +328,9 @@ body {
   30% { opacity: 1; transform: translateY(-26px) scale(1.1); }
   100% { opacity: 0; transform: translateY(-64px) scale(1); }
 }
+/* Koin staging: delay negatif + paused = beku di tengah animasi melayang
+   (opacity ~0.8, masih di udara) — untuk screenshot play/build. */
+.coin.frozen { animation-play-state: paused; animation-delay: -0.45s; }
 
 /* ---------- panel samping ---------- */
 .panel {

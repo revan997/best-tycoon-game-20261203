@@ -21,6 +21,10 @@ export function isLit(state, slotIndex) {
 
 export function createState(seed) {
   const rng = makeRng(seed);
+  // Pre-roll craving 7 hari ke depan: demand bergeser terlihat di strip
+  // FORECAST, dan applyEndDay tinggal memakai forecast[day-1] (deterministik
+  // dari seed yang sama — bukan roll acak baru tiap hari).
+  const forecast = Array.from({ length: CONFIG.totalDays }, () => rng.pick(CONFIG.cravings));
   const state = {
     seed,
     rng,
@@ -31,7 +35,8 @@ export function createState(seed) {
     customers: [],
     ledger: [],
     stats: { earned: 0, spent: 0, served: 0, angry: 0 },
-    dailyCraving: rng.pick(CONFIG.cravings),
+    forecast,
+    dailyCraving: forecast[0],
     dayTimerMs: 0,
     servedToday: 0,
     earnedToday: 0,

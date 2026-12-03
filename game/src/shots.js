@@ -1,6 +1,7 @@
 // shots.js — staging screenshot via ?shot=start|play|build|profit&seed=N.
 import { CONFIG } from './config.js';
 import { spawnCustomer } from './customers.js';
+import { spawnCoin } from './render.js';
 import { setShotState } from './main.js';
 
 // Pasar Hari 3: 6 bangunan, campur terang/gelap. Lampion di slot 1 menerangi
@@ -17,6 +18,8 @@ function stageMarket(state) {
   state.money = 742;
   state.day = 3;
   state.dailyCraving = 'noodle';
+  // Forecast staging: D3 = noodle (cocok dailyCraving), hari berjalan disorot.
+  state.forecast = ['tea', 'toy', 'noodle', 'booth', 'tea', 'toy', 'noodle'];
   state.dayTimerMs = 30000;
   state.servedToday = 6;
   state.earnedToday = 54;
@@ -49,6 +52,15 @@ export function applyShot(state, shotName) {
   }
   if (shotName === 'play' || shotName === 'build') {
     stageMarket(state);
+    // FEEL di gambar diam (kriteria 3): 1 customer sedang membayar (served,
+    // wajah 😊) + 4 koin dibekukan di tengah animasi melayang di posisi beda.
+    // Loop utama dibekukan saat shot aktif, jadi staging ini tidak bergerak.
+    const payer = state.customers[1];
+    if (payer) { payer.state = 'served'; payer.paid = 12; }
+    spawnCoin(42, 88, 12, true);
+    spawnCoin(48, 52, 18, true);
+    spawnCoin(66, 68, 6, true);
+    spawnCoin(58, 88, 12, true);
     state.phase = 'play';
     setShotState(shotName);
     return;

@@ -59,6 +59,9 @@ export function applyEndDay(state) {
     state.phase = state.money >= CONFIG.winMoney ? 'won' : 'lost';
   }
   if (state.phase !== 'won' && state.phase !== 'lost') {
-    state.dailyCraving = state.rng.pick(CONFIG.cravings);
+    // Craving hari berikut = forecast yang sudah di-pre-roll di createState
+    // (ekonomi lain tidak berubah: harga, upkeep, bonus ×2 tetap).
+    state.dailyCraving = (state.forecast && state.forecast[state.day - 1])
+      || state.rng.pick(CONFIG.cravings);
   }
 }
