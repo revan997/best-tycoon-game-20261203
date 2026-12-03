@@ -34,7 +34,15 @@ export function createState(seed) {
     plots: Array(CONFIG.cols * CONFIG.rows).fill(null),
     customers: [],
     ledger: [],
-    stats: { earned: 0, spent: 0, served: 0, angry: 0 },
+    stats: { earned: 0, spent: 0, served: 0, angry: 0,
+      // Diagnosis "avoidable loss" (kriteria 3): customer marah karena
+      // lapak craving-nya ADA tapi TAK DITERANGI (missedUnlit) vs karena
+      // lapak craving-nya BELUM DIBANGUN sama sekali (missedCraving).
+      // Varian *Today direset tiap applyEndDay; ByCraving = per craving.
+      // halfPrice: customer yang DILAYANI tapi bayar setengah karena
+      // lapaknya tak diterangi — kerugian yang sama-sama bisa dihindari.
+      missedUnlit: 0, missedCraving: 0, missedUnlitToday: 0, missedCravingToday: 0,
+      missedUnlitByCraving: {}, halfPrice: 0, halfPriceToday: 0, halfPriceByCraving: {} },
     forecast,
     dailyCraving: forecast[0],
     dayTimerMs: 0,

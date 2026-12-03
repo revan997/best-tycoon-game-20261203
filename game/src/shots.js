@@ -24,7 +24,9 @@ function stageMarket(state) {
   state.servedToday = 6;
   state.earnedToday = 54;
   state.upkeepToday = 0;
-  state.stats = { earned: 486, spent: 650, served: 18, angry: 2 };
+  state.stats = { earned: 486, spent: 650, served: 18, angry: 2,
+    missedUnlit: 0, missedCraving: 0, missedUnlitToday: 0, missedCravingToday: 0,
+    missedUnlitByCraving: {}, halfPrice: 0, halfPriceToday: 0, halfPriceByCraving: {} };
   state.ledger = [
     { day: 3, text: '+$12 Tea House', amount: 12 },
     { day: 3, text: '+$6 Noodle Cart', amount: 6 },
@@ -57,17 +59,29 @@ export function applyShot(state, shotName) {
     // Loop utama dibekukan saat shot aktif, jadi staging ini tidak bergerak.
     const payer = state.customers[1];
     if (payer) { payer.state = 'served'; payer.paid = 12; }
+    // 6 koin beku (tadinya 4) di posisi menyebar — pill emas 36px, terbaca
+    // di thumbnail 248x140. Nominal sesuai harga jual lapak (x2 Noodle Night
+    // untuk noodle: $6 -> $12).
+    spawnCoin(24, 60, 12, true);
     spawnCoin(42, 88, 12, true);
     spawnCoin(48, 52, 18, true);
     spawnCoin(66, 68, 6, true);
     spawnCoin(58, 88, 12, true);
+    spawnCoin(80, 84, 6, true);
     state.phase = 'play';
     setShotState(shotName);
     return;
   }
   if (shotName === 'profit') {
     stageMarket(state);
-    state.dayReport = { income: 186, upkeep: 9, profit: 177, stars: 3, served: 21 };
+    state.dayReport = { income: 186, upkeep: 9, profit: 177, stars: 3, served: 21,
+      // Diagnosis staging: 2 noodle customer pergi marah hari ini karena
+      // lapak noodle-nya tak diterangi (Noodle Night) — baris TIP muncul.
+      missedUnlit: 2, missedCraving: 0, missedUnlitByCraving: { noodle: 2 } };
+    state.stats.missedUnlit = 2;
+    state.stats.missedUnlitToday = 2;
+    state.stats.missedUnlitByCraving = { noodle: 2 };
+    state.stats.angry = 2;
     state.servedToday = 21;
     state.earnedToday = 186;
     state.day = 4; // report-title menampilkan Hari 3 (state.day - 1)

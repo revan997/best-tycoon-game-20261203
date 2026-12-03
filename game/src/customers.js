@@ -82,27 +82,48 @@ function pushLedger(state, text, amount) {
   if (state.ledger.length > 8) state.ledger.splice(0, state.ledger.length - 8);
 }
 
+// Klasifikasi SATU customer yang pergi marah (diagnosis "avoidable loss"):
+// - lapak craving-nya ADA tapi tak diterangi -> missedUnlit (+ per craving)
+// - lapak craving-nya belum dibangun sama sekali -> missedCraving
+// - lapak ADA dan diterangi tapi kesabaran habis (mis. antrean lambat) ->
+//   marah biasa saja, bukan salah lampu maupun salah bangun.
+function recordAngry(state, c) {
+  const s = state.stats;
+  s.angry += 1;
+  const plot = (c.targetSlot !== null && c.targetSlot !== undefined)
+    ? state.plots[c.targetSlot] : null;
+  if (!plot || plot.buildingId !== c.craving) {
+    s.missedCraving += 1;
+    s.missedCravingToday += 1;
+  } else if (!isLit(state, c.targetSlot)) {
+    s.missedUnlit += 1;
+    s.missedUnlitToday += 1;
+    s.missedUnlitByCraving = s.missedUnlitByCraving || {};
+    s.missedUnlitByCraving[c.craving] = (s.missedUnlitByCraving[c.craving] || 0) + 1;
+  }
+}
+
 export function updateCustomers(state, dtMs) {
   for (const c of state.customers) {
     if (c.state === 'walk') {
       c.patienceMs -= dtMs;
       if (c.patienceMs <= 0) {
         c.state = 'angry';
-        state.stats.angry += 1;
+        recordAngry(state, c);
         sendHome(c);
         continue;
       }
       if (moveToward(c, dtMs)) {
         if (c.targetSlot === null) {
           c.state = 'angry';
-          state.stats.angry += 1;
+          recordAngry(state, c);
           sendHome(c);
           continue;
         }
         const plot = state.plots[c.targetSlot];
         if (plot === null || plot.buildingId !== c.craving) {
           c.state = 'angry';
-          state.stats.angry += 1;
+          recordAngry(state, c);
           sendHome(c);
           continue;
         }
@@ -114,7 +135,7 @@ export function updateCustomers(state, dtMs) {
       c.serveLeftMs -= dtMs;
       if (c.patienceMs <= 0 && c.serveLeftMs > 0) {
         c.state = 'angry';
-        state.stats.angry += 1;
+        recordAngry(state, c);
         sendHome(c);
         continue;
       }
@@ -124,6 +145,15 @@ export function updateCustomers(state, dtMs) {
         const price = sellPrice(state, c.craving, plot.level, lit);
         c.paid = price;
         c.state = 'served';
+        // Dilayani tapi setengah harga karena tak diterangi = kerugian
+        // yang bisa dihindari (diagnosis hari ini, kriteria 3).
+        if (!lit) {
+          state.stats.halfPrice += 1;
+          state.stats.halfPriceToday += 1;
+          state.stats.halfPriceByCraving = state.stats.halfPriceByCraving || {};
+          state.stats.halfPriceByCraving[c.craving] =
+            (state.stats.halfPriceByCraving[c.craving] || 0) + 1;
+        }
         state.money += price;
         state.stats.earned += price;
         state.stats.served += 1;

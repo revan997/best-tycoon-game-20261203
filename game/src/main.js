@@ -64,6 +64,12 @@ function finishDay() {
     profit: report.profit,
     stars: report.stars,
     served: state.servedToday,
+    // Diagnosis hari ini — disalin SEBELUM applyEndDay mereset *Today.
+    missedUnlit: state.stats.missedUnlitToday,
+    missedCraving: state.stats.missedCravingToday,
+    missedUnlitByCraving: { ...(state.stats.missedUnlitByCraving || {}) },
+    halfPrice: state.stats.halfPriceToday,
+    halfPriceByCraving: { ...(state.stats.halfPriceByCraving || {}) },
   };
   applyEndDay(state);
   spawnedToday = 0;

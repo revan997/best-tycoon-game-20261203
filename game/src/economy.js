@@ -53,6 +53,11 @@ export function applyEndDay(state) {
   state.dayTimerMs = 0;
   state.servedToday = 0;
   state.earnedToday = 0;
+  // Diagnosis harian direset; angka hari yang baru selesai sudah disalin
+  // ke state.dayReport oleh finishDay (main.js) sebelum pemanggilan ini.
+  state.stats.missedUnlitToday = 0;
+  state.stats.missedCravingToday = 0;
+  state.stats.halfPriceToday = 0;
   if (state.money < 0) {
     state.phase = 'lost';
   } else if (state.day > CONFIG.totalDays) {

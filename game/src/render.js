@@ -267,6 +267,46 @@ export function showScreen(state, name) {
       : profit >= 0
         ? 'A decent night. Light more stalls to earn more.'
         : 'A bad night — upkeep ate your profit. Too many lanterns?';
+    // Diagnosis "avoidable loss" (kriteria 3): SATU baris TIP bila ada
+    // customer yang pergi marah karena lapak craving-nya tak diterangi
+    // (atau karena lapaknya belum dibangun). Sumber: dayReport hari ini,
+    // fallback ke stats (dipakai staging profit).
+    const tipEl = $('report-tip');
+    if (tipEl) {
+      const mu = rep.missedUnlit !== undefined ? rep.missedUnlit
+        : (state.stats.missedUnlitToday || state.stats.missedUnlit || 0);
+      const mc = rep.missedCraving !== undefined ? rep.missedCraving
+        : (state.stats.missedCravingToday || state.stats.missedCraving || 0);
+      const hp = rep.halfPrice !== undefined ? rep.halfPrice
+        : (state.stats.halfPriceToday || state.stats.halfPrice || 0);
+      let tip = '';
+      if (mu > 0) {
+        const by = rep.missedUnlitByCraving || state.stats.missedUnlitByCraving || {};
+        let top = null, topN = 0;
+        for (const [k, v] of Object.entries(by)) {
+          if (v > topN) { top = k; topN = v; }
+        }
+        const name = top ? (CONFIG.cravingNames[top] || top) : 'Noodle';
+        tip = 'TIP: ' + mu + ' ' + name.toLowerCase() + ' customer' + (mu > 1 ? 's' : '')
+          + ' left — their stall was unlit during ' + name + ' Night. Light it with a lantern!';
+      } else if (hp > 0) {
+        // Kerugian yang sama-sama bisa dihindari: dilayani tapi bayar
+        // setengah karena lapak tak diterangi.
+        const by = rep.halfPriceByCraving || state.stats.halfPriceByCraving || {};
+        let top = null, topN = 0;
+        for (const [k, v] of Object.entries(by)) {
+          if (v > topN) { top = k; topN = v; }
+        }
+        const name = top ? (CONFIG.cravingNames[top] || top) : 'Noodle';
+        tip = 'TIP: ' + hp + ' ' + name.toLowerCase() + ' customer' + (hp > 1 ? 's' : '')
+          + ' paid half price — their stall was unlit during ' + name + ' Night. Light it with a lantern!';
+      } else if (mc > 0) {
+        tip = 'TIP: ' + mc + ' customer' + (mc > 1 ? 's' : '')
+          + ' left — no stall served their craving. Build one before tonight!';
+      }
+      tipEl.textContent = tip;
+      tipEl.classList.toggle('hidden', !tip);
+    }
   }
   if (name === 'won' || name === 'lost') {
     const won = name === 'won';
