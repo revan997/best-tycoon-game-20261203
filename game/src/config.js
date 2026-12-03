@@ -2,16 +2,16 @@
 export const CONFIG = {
   startMoney: 300,
   totalDays: 7,
-  winMoney: 1500,
+  winMoney: 1000,
   cols: 5,
   rows: 3,
   daySeconds: 60,
   buildings: {
-    noodle:  { id:'noodle',  name:'Noodle Cart',    cost:50,  price:6,  serveMs:2500, upkeep:1, kind:'serve', icon:'🍜', blurb:'Fast cheap food' },
-    tea:     { id:'tea',     name:'Tea House',      cost:120, price:12, serveMs:5000, upkeep:1, kind:'serve', icon:'🍵', blurb:'Slow, calm, pricey' },
-    toy:     { id:'toy',     name:'Toy Stall',      cost:90,  price:9,  serveMs:3500, upkeep:1, kind:'serve', icon:'🧸', blurb:'Steady mid earner' },
+    noodle:  { id:'noodle',  name:'Noodle Cart',    cost:50,  price:8,  serveMs:2500, upkeep:1, kind:'serve', icon:'🍜', blurb:'Fast cheap food' },
+    tea:     { id:'tea',     name:'Tea House',      cost:120, price:15, serveMs:5000, upkeep:1, kind:'serve', icon:'🍵', blurb:'Slow, calm, pricey' },
+    toy:     { id:'toy',     name:'Toy Stall',      cost:90,  price:12, serveMs:3500, upkeep:1, kind:'serve', icon:'🧸', blurb:'Steady mid earner' },
     lantern: { id:'lantern', name:'Lantern Post',   cost:40,  price:0,  serveMs:0,    upkeep:2, kind:'light', icon:'🏮', blurb:'Lights 4 neighbours' },
-    booth:   { id:'booth',   name:'Game Booth',     cost:150, price:15, serveMs:7000, upkeep:1, kind:'serve', icon:'🎯', blurb:'Slow, big tips' },
+    booth:   { id:'booth',   name:'Game Booth',     cost:150, price:20, serveMs:7000, upkeep:1, kind:'serve', icon:'🎯', blurb:'Slow, big tips' },
     firework:{ id:'firework',name:'Firework Stand', cost:200, price:0,  serveMs:0,    upkeep:2, kind:'magnet',icon:'🎆', blurb:'+2 customers/day' },
   },
   cravings: ['noodle','tea','toy','booth'],
@@ -21,5 +21,5 @@ export const CONFIG = {
   unlitEarnFactor: 0.5,
   unlitAttract: 0.25,
   dailyCravingBonus: 2,
-  baseCustomersPerDay: 10,
+  baseCustomersPerDay: 15,
 };

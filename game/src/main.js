@@ -24,6 +24,8 @@ function pushLedger(text, amount) {
 /* setShotState dipakai shots.js untuk staging screenshot (BUKAN untuk gameplay). */
 export function setShotState(name) {
   shotName = name || null;
+  // Build shot: kartu customer menempel kiri-bawah (lihat style.css).
+  document.body.classList.toggle('shot-build', name === 'build');
   if (!state) return;
   if (name === 'build') {
     ui.paletteOpen = true;
@@ -162,6 +164,7 @@ function onCloseCard() {
 function onStart() {
   if (!state) return;
   shotName = null; // pemain main sungguhan: hentikan pembekuan staging
+  document.body.classList.remove('shot-build');
   if (state.phase === 'title' || state.phase === 'dayEnd') {
     state.phase = 'play';
     state.dayTimerMs = 0;

@@ -23,7 +23,7 @@ body {
   overflow-x: hidden;
 }
 
-#app { max-width: 1280px; margin: 0 auto; padding: 12px 16px 24px; }
+#app { max-width: 1280px; margin: 0 auto; padding: 12px 16px 16px; }
 .hidden { display: none !important; }
 
 /* ---------- screens ---------- */
@@ -83,6 +83,53 @@ body {
 .how-ico { font-size: 26px; display: block; margin-bottom: 4px; }
 .title-tip { color: var(--dim); font-size: 15px; }
 
+/* ---------- title skyline: pure-CSS glowing market silhouettes ---------- */
+.title-skyline {
+  display: flex; align-items: flex-end; justify-content: center; gap: 8px;
+  margin: 30px auto 4px; max-width: 860px; height: 132px;
+  border-bottom: 3px solid #3a2f6b; padding: 0 8px;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(245, 166, 35, 0.16), transparent 70%);
+}
+.sky-bldg {
+  position: relative; flex: 0 0 auto;
+  background: #241d45;
+  border: 2px solid #453a75; border-bottom: none; border-radius: 6px 6px 0 0;
+  box-shadow: 0 0 22px rgba(245, 166, 35, 0.22);
+}
+/* Lit windows: warm dots punched into the dark silhouette. */
+.sky-bldg::after {
+  content: ""; position: absolute; inset: 8px 6px 6px;
+  background-image:
+    radial-gradient(circle 3px at 25% 30%, #ffd97a 98%, transparent),
+    radial-gradient(circle 3px at 65% 30%, #ffd97a 98%, transparent),
+    radial-gradient(circle 3px at 45% 62%, #ff9d5c 98%, transparent),
+    radial-gradient(circle 3px at 75% 62%, #ffd97a 98%, transparent);
+  background-size: 100% 100%;
+}
+.sky-bldg::before {
+  content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+  top: -13px; width: 0; height: 0;
+  border-left: 16px solid transparent; border-right: 16px solid transparent;
+  border-bottom: 13px solid var(--red);
+  filter: drop-shadow(0 0 8px rgba(255, 90, 90, 0.8));
+}
+.sky-bldg.sb-1 { width: 74px; height: 74px; }
+.sky-bldg.sb-2 { width: 92px; height: 104px; }
+.sky-bldg.sb-2::before { border-bottom-color: var(--amber); filter: drop-shadow(0 0 8px rgba(245, 166, 35, 0.8)); }
+.sky-bldg.sb-3 { width: 64px; height: 58px; }
+.sky-bldg.sb-4 { width: 104px; height: 88px; }
+.sky-bldg.sb-4::before { border-left-width: 22px; border-right-width: 22px; border-bottom-color: #2f7d4f; filter: drop-shadow(0 0 8px rgba(47, 125, 79, 0.9)); }
+.sky-bldg.sb-5 { width: 70px; height: 66px; }
+.sky-bldg.sb-6 { width: 88px; height: 96px; }
+.sky-bldg.sb-6::before { border-bottom-color: #b46bff; filter: drop-shadow(0 0 8px rgba(180, 107, 255, 0.8)); }
+.sky-bldg.sb-7 { width: 62px; height: 52px; }
+.sky-glow {
+  position: absolute; left: 50%; top: -8px; transform: translateX(-50%);
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #ffd97a; box-shadow: 0 0 14px 6px rgba(255, 217, 122, 0.75);
+}
+
 /* ---------- HUD (satu strip jelas) ---------- */
 #hud {
   display: flex; align-items: stretch; gap: 10px;
@@ -119,7 +166,7 @@ body {
 }
 #plot {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
-  position: relative; z-index: 1;
+  position: relative;
 }
 #customer-layer, #coin-layer {
   position: absolute; inset: 14px; z-index: 2; pointer-events: none;
@@ -128,7 +175,7 @@ body {
 
 /* ---------- slots & bangunan ---------- */
 .slot {
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 1 / 1;
   border-radius: var(--radius);
   border: 2px dashed #5b4f96;
   background: rgba(34, 29, 58, 0.55);
@@ -142,7 +189,12 @@ body {
 .slot-hint { font-size: 12px; letter-spacing: 2px; color: #5b4f96; font-weight: 800; }
 .slot.occupied { border-style: solid; cursor: pointer; }
 .slot.lit { border-color: var(--amber); box-shadow: 0 0 18px rgba(245, 166, 35, 0.45); }
-.slot.unlit { border-color: #4a4266; filter: saturate(0.35) brightness(0.72); }
+.slot.unlit { border-color: #4a4266; }
+/* Unlit dimming is applied to the art pieces only (NOT the slot itself):
+   a filter on .slot would trap the name label in a stacking context and
+   let walking customers cover it. The name stays bright + above customers. */
+.slot.unlit .bldg::before { filter: brightness(0.6) saturate(0.4); }
+.slot.unlit .bldg-ico { filter: grayscale(0.55) brightness(0.72); }
 
 .bldg { text-align: center; width: 100%; padding: 4px 2px; position: relative; }
 .bldg::before {
@@ -161,17 +213,30 @@ body {
   border-radius: 40px 40px 0 0; height: 16px; margin: 0 18px 0;
 }
 .bldg[data-kind="firework"]::before { background: repeating-linear-gradient(90deg, #b46bff 0 8px, var(--amber) 8px 16px); }
-.bldg-ico { font-size: 38px; line-height: 1.1; display: block; }
-.bldg-name { font-size: 14px; font-weight: 800; display: block; }
-.bldg-price { font-size: 14px; color: var(--money); font-weight: 800; display: block; }
+.bldg-ico { font-size: 42px; line-height: 1.1; display: block; }
+/* Name + price always paint above walking customers (customer layer z-2,
+   coin layer z-3). The name gets a dark pill so it stays readable on top
+   of a customer body. */
+.bldg-name {
+  font-size: 14px; font-weight: 800; display: inline-block;
+  position: relative; z-index: 4;
+  background: rgba(20, 16, 42, 0.82); border-radius: 4px; padding: 0 5px;
+}
+.bldg-price {
+  font-size: 14px; color: var(--money); font-weight: 800; display: block;
+  position: relative; z-index: 4; text-shadow: 0 1px 3px #14102a;
+}
 .slot.unlit .bldg-price { color: #9aa08f; }
+/* LV badge sits BESIDE the icon (below the awning), never on top of it. */
 .bldg-lvl {
-  position: absolute; top: 2px; right: 4px; font-size: 12px; color: #ffd97a;
-  font-weight: 800; letter-spacing: 1px;
+  position: absolute; top: 22px; right: 4px; font-size: 11px; color: #ffd97a;
+  font-weight: 800; letter-spacing: 1px; z-index: 4;
+  background: rgba(20, 16, 42, 0.85); border: 1px solid #453a75;
+  border-radius: 5px; padding: 1px 5px;
 }
 .bldg-lvl.gold { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.8); }
 .bldg-lit-tag {
-  position: absolute; top: 2px; left: 4px; font-size: 13px; font-weight: 800;
+  position: absolute; top: 2px; left: 4px; font-size: 13px; font-weight: 800; z-index: 4;
 }
 .slot.lit .bldg-lit-tag { color: #ffd97a; }
 .slot.unlit .bldg-lit-tag { color: #8a84a8; }
@@ -252,6 +317,15 @@ body {
 .slot-actions { display: flex; gap: 8px; margin-top: 10px; }
 .slot-actions .btn { flex: 1; font-size: 15px; padding: 9px 6px; }
 #slot-panel-body, #customer-card-body { font-size: 15px; line-height: 1.55; }
+/* Customer detail card floats as an overlay in the viewport corner so it
+   is always fully visible — even with the build palette open (shot=build). */
+#customer-card {
+  position: fixed; right: 16px; bottom: 16px; width: 320px; z-index: 40;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6); max-height: 48vh; overflow: auto;
+}
+/* In the build shot the palette fills the right column, so the card docks
+   bottom-LEFT over empty plots instead of covering the build cards. */
+body.shot-build #customer-card { left: 16px; right: auto; }
 #slot-panel-body .row, #customer-card-body .row {
   display: flex; justify-content: space-between; gap: 8px; padding: 2px 0;
 }
@@ -262,10 +336,10 @@ body {
 #customer-card-body .patience-bar > i { display: block; height: 100%; background: var(--money); }
 
 /* ---------- ledger ---------- */
-#ledger-list { list-style: none; font-size: 15px; }
+#ledger-list { list-style: none; font-size: 16px; }
 #ledger-list li {
   display: flex; justify-content: space-between; gap: 8px;
-  padding: 5px 2px; border-bottom: 1px solid #352d5c;
+  padding: 7px 2px; border-bottom: 1px solid #352d5c;
 }
 #ledger-list li:last-child { border-bottom: none; }
 #ledger-list .lg-day { color: var(--dim); font-size: 13px; white-space: nowrap; }
